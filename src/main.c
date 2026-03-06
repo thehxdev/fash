@@ -14,18 +14,23 @@ static void dirwalk_hash_file_cb(const char *parent, const char *name);
 static int hash_file_and_print(const char *path);
 
 static int depth = 1;
+static char seperator[64] = " :: ";
 
 static void usage(void) {
-    printf("Usage: fash [-r depth (%d)] path [paths...]\n", depth);
+    printf("Usage: fash [-s seperator] [-r depth] path [paths...]\n");
 }
 
 int main(int argc, char *argv[]) {
     char opt;
     opterr = 0;
-    while ((opt = getopt(argc, argv, ":r:h")) != -1) {
+    while ((opt = getopt(argc, argv, ":r:s:h")) != -1) {
         switch (opt) {
             case 'r':
                 depth = atoi(optarg);
+                break;
+
+            case 's':
+                strncpy(seperator, optarg, sizeof(seperator) - 1);
                 break;
 
             case 'h':
@@ -86,7 +91,7 @@ static int hash_file_and_print(const char *path) {
     if (hash_file(path, output) != FASH_OK)
         return FASH_ERR;
 
-    printf("%s" SEPERATOR, path);
+    printf("%s%s", path, seperator);
     for (size_t i = 0; i < HASH_OUT_LEN; i++) {
         printf("%02x", output[i]);
     }
