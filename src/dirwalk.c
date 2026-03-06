@@ -2,11 +2,12 @@
 #include <stdio.h>
 #include <string.h>
 #include <dirent.h>
+#include <stdbool.h>
 
 #include "core.h"
 #include "dirwalk.h"
 
-void dirwalk(const char *path, int depth, dirwalk_callback_t callback) {
+void dirwalk(const char *path, int depth, int with_hidden, dirwalk_callback_t callback) {
     if (depth == 0)
         return;
 
@@ -21,11 +22,14 @@ void dirwalk(const char *path, int depth, dirwalk_callback_t callback) {
         if (!strcmp(name, ".") || !strcmp(name, ".."))
             continue;
 
+        if (!with_hidden && *name == '.')
+            continue;
+
         switch (dirent->d_type) {
             case DT_DIR:
                 {
                     snprintf(pathbuf, sizeof(pathbuf) - 1, "%s/%s", path, name);
-                    dirwalk(pathbuf, depth - 1, callback);
+                    dirwalk(pathbuf, depth - 1, with_hidden, callback);
                 }
                 break;
 

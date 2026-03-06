@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
+#include <stdbool.h>
 #include <string.h>
 #include <unistd.h>
 #include <dirent.h>
@@ -13,11 +14,11 @@
 static void dirwalk_hash_file_cb(const char *parent, const char *name);
 static int hash_file_and_print(const char *path);
 
-static int depth = 1;
 static char seperator[64] = " :: ";
+static int depth = 1, with_hidden = false;
 
 static void usage(void) {
-    printf("Usage: fash [-s seperator] [-r depth] path [paths...]\n");
+    printf("Usage: fash [-h] [-s seperator] [-r depth] path [paths...]\n");
 }
 
 int main(int argc, char *argv[]) {
@@ -34,8 +35,8 @@ int main(int argc, char *argv[]) {
                 break;
 
             case 'h':
-                usage();
-                return 1;
+                with_hidden = true;
+                break;
 
             case ':':
                 fprintf(stderr, "[ERROR] -%c flag needs an argument\n", optopt);
@@ -65,7 +66,7 @@ int main(int argc, char *argv[]) {
 
         switch (s.st_mode & S_IFMT) {
             case S_IFDIR:
-                dirwalk(path, depth, dirwalk_hash_file_cb);
+                dirwalk(path, depth, with_hidden, dirwalk_hash_file_cb);
                 break;
 
             case S_IFREG:
