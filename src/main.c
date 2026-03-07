@@ -10,6 +10,7 @@
 #include "core.h"
 #include "hash.h"
 #include "dirwalk.h"
+#include "stb_sprintf.h"
 
 static void dirwalk_hash_file_cb(const char *parent, const char *name);
 static int hash_file_and_print(const char *path);
@@ -83,7 +84,7 @@ int main(int argc, char *argv[]) {
 
 static void dirwalk_hash_file_cb(const char *parent, const char *name) {
     char pathbuf[FASH_PATH_MAX] = { 0 };
-    snprintf(pathbuf, sizeof(pathbuf) - 1, "%s/%s", parent, name);
+    stbsp_snprintf(pathbuf, sizeof(pathbuf) - 1, "%s/%s", parent, name);
     hash_file_and_print(pathbuf);
 }
 
