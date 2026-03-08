@@ -5,19 +5,17 @@
 #include <string.h>
 #include <unistd.h>
 #include <dirent.h>
+#include <assert.h>
 #include <sys/stat.h>
 
 #include "core.h"
 #include "hash.h"
 #include "dirwalk.h"
-#include "stb_sprintf.h"
-
-static void dirwalk_hash_file_cb(const char *parent, const char *name);
-static int hash_file_and_print(const char *path);
 
 static char seperator[64] = " :: ";
 static int depth = 1, with_hidden = false;
 
+static void hash_file_and_print(const char *path);
 static void usage(void) {
     printf("Usage: fash [-h] [-s seperator] [-r depth] path [paths...]\n");
 }
@@ -67,7 +65,7 @@ int main(int argc, char *argv[]) {
 
         switch (s.st_mode & S_IFMT) {
             case S_IFDIR:
-                dirwalk(path, depth, with_hidden, dirwalk_hash_file_cb);
+                dirwalk(path, depth, with_hidden, hash_file_and_print);
                 break;
 
             case S_IFREG:
@@ -82,22 +80,14 @@ int main(int argc, char *argv[]) {
     return FASH_OK;
 }
 
-static void dirwalk_hash_file_cb(const char *parent, const char *name) {
-    char pathbuf[FASH_PATH_MAX] = { 0 };
-    stbsp_snprintf(pathbuf, sizeof(pathbuf) - 1, "%s/%s", parent, name);
-    hash_file_and_print(pathbuf);
-}
-
-static int hash_file_and_print(const char *path) {
+static void hash_file_and_print(const char *path) {
     byte output[HASH_OUT_LEN];
     if (hash_file(path, output) != FASH_OK)
-        return FASH_ERR;
+        return;
 
     printf("%s%s", path, seperator);
     for (size_t i = 0; i < HASH_OUT_LEN; i++) {
         printf("%02x", output[i]);
     }
     putchar('\n');
-
-    return FASH_OK;
 }
