@@ -12,9 +12,7 @@ for line in lines:
     fpath, hash = line.strip().split(SEPERATOR)
     if fmap.get(hash) is None:
         fmap[hash] = []
-        fmap[hash].append(fpath)
-    else:
-        fmap[hash].append(fpath)
+    fmap[hash].append(fpath)
 
 for v in fmap.values():
     if len(v) > 1:
