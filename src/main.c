@@ -12,7 +12,7 @@
 #include "hash.h"
 #include "dirwalk.h"
 
-static char seperator[64] = " :: ";
+static char *seperator = " :: ";
 static int depth = 1, with_hidden = false;
 
 static void hash_file_and_print(const char *path);
@@ -39,7 +39,7 @@ int main(int argc, char *argv[]) {
                 break;
 
             case 's':
-                strncpy(seperator, optarg, sizeof(seperator) - 1);
+                seperator = strdup(optarg);
                 break;
 
             case 'h':
