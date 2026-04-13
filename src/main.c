@@ -18,12 +18,12 @@ static int depth = 1, with_hidden = false;
 static void hash_file_and_print(const char *path);
 static void usage(void) {
     const char *help =
-        "Usage: fash [-h] [-s seperator] [-r depth] path [paths...]\n"
+        "Usage: fash [-h] [-s seperator] [-d depth] path [paths...]\n"
         "   -h      include hidden directories and files.\n"
         "           default is false\n\n"
         "   -s      seperator between file name and it\'s hash.\n"
         "           default is \' :: \'\n\n"
-        "   -r      depth of recursion while traversing directories.\n"
+        "   -d      depth of recursion while traversing directories.\n"
         "           negative number means infinite recursion.\n"
         "           default is 1";
     puts(help);
@@ -32,9 +32,9 @@ static void usage(void) {
 int main(int argc, char *argv[]) {
     char opt;
     opterr = 0;
-    while ((opt = getopt(argc, argv, ":r:s:h")) != -1) {
+    while ((opt = getopt(argc, argv, ":d:s:h")) != -1) {
         switch (opt) {
-            case 'r':
+            case 'd':
                 depth = atoi(optarg);
                 break;
 
