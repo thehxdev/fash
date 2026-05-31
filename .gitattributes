@@ -1,0 +1,9 @@
+* text=auto
+
+*.c     text
+*.h     text
+*.py    text
+*.txt   text
+*.md    text
+*.in    text
+*.json  text

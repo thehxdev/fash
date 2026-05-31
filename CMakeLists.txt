@@ -13,7 +13,7 @@ endif()
 
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/BLAKE3")
 
-add_executable(fash "src/build.c")
+add_executable(fash "build.c")
 target_include_directories(fash PRIVATE "src")
 target_link_libraries(fash PRIVATE blake3)
 set_property(TARGET fash PROPERTY C_STANDARD 99)
