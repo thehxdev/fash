@@ -1,5 +1,5 @@
-#ifndef HXDEV_BASE_H
-#define HXDEV_BASE_H
+#ifndef BASEMENT_H
+#define BASEMENT_H
 
 
 
@@ -110,6 +110,7 @@ C_LINKAGE_BEGIN
 ////////////////////////////////////////////////////////////////////////////////
 // Section: basic types
 
+#include <stddef.h>
 #include <stdint.h>
 
 typedef int8_t   S8;
@@ -270,7 +271,6 @@ typedef double F64;
 
 #define RING_BUFFER_MASK(cap, v) ((v) & ((cap) - 1))
 
-#if 0
 #define RING_BUFFER_INIT(rb, backing_buffer, capacity) \
     do { \
         size_t _cap = (capacity); \
@@ -280,7 +280,6 @@ typedef double F64;
         (rb)->write = 0; \
         (rb)->cap = _cap; \
     } while (0)
-#endif
 
 #define RING_BUFFER_IS_EMPTY(rb) ((rb)->read == (rb)->write)
 
@@ -331,27 +330,31 @@ typedef struct {
     void *ctx;
 } MemoryBase;
 
-#define MEMORY_BASE_RESERVE(mb, size, alignement)   (mb)->mem_reserve((mb)->ctx, (size), (alignement))
-#define MEMORY_BASE_COMMIT(mb, ptr, size)           (mb)->mem_commit((mb)->ctx, (ptr), (size))
-#define MEMORY_BASE_RELEASE(mb, ptr, size)          (mb)->mem_release((mb)->ctx, (ptr), (size))
+#define MEMORY_BASE_RESERVE(mb, size, alignement)   (mb).mem_reserve((mb).ctx, (size), (alignement))
+#define MEMORY_BASE_COMMIT(mb, ptr, size)           (mb).mem_commit((mb).ctx, (ptr), (size))
+#define MEMORY_BASE_RELEASE(mb, ptr, size)          (mb).mem_release((mb).ctx, (ptr), (size))
 
-MemoryBase memory_base_malloc(void);
-
+MemoryBase memory_base_from_malloc(void);
 
 typedef struct {
     void *(*alloc)(void *ctx, size_t size, size_t alignment);
     void  (*free)(void *ctx, void *ptr, size_t size);
+    void *(*realloc)(void *ctx, void *oldptr, size_t oldsize, size_t newsize, size_t alignment);
     void *ctx;
 } Allocator;
 
 #define ALLOCATOR_ALLOC_ALIGNED(a, size, alignment) (a).alloc((a).ctx, (size), (alignment))
+#define ALLOCATOR_ALLOC(a, size)                    (a).alloc((a).ctx, (size), MEMORY_DEFAULT_ALIGNMENT)
+#define ALLOCATOR_FREE(a, ptr, size)                (a).free((a).ctx, (ptr), (size))
 
-#define ALLOCATOR_ALLOC(a, size) (a).alloc((a).ctx, (size), MEMORY_DEFAULT_ALIGNMENT)
+#define ALLOCATOR_REALLOC_ALIGNED(a, oldptr, oldsize, newsize, alignment) \
+    (a).realloc((a).ctx, (oldptr), (oldsize), (newsize), (alignment))
 
-#define ALLOCATOR_FREE(a, ptr, size) (a).free((a).ctx, (ptr), (size))
+#define ALLOCATOR_REALLOC(a, oldptr, oldsize, newsize) \
+    (a).realloc((a).ctx, (oldptr), (oldsize), (newsize), MEMORY_DEFAULT_ALIGNMENT)
 
 // Create an `Allocator` based on `malloc`
-Allocator malloc_to_allocator(void);
+Allocator allocator_from_malloc(void);
 
 
 
@@ -420,7 +423,7 @@ void *arena_freelist_get(ArenaFreelist *list);
 void arena_freelist_put(ArenaFreelist *list, void *v);
 
 // Create an `Allocator` based on an `Arena`
-Allocator arena_to_allocator(Arena *arena);
+Allocator allocator_from_arena(Arena *arena);
 
 
 
@@ -450,23 +453,27 @@ char *string_view_to_cstr(Allocator allocator, StringView sv);
 
 ////////////////////////////////////////////////////////////////////////////////
 // Section: String builder
-// Desc: Null terminating string builder
 
 typedef struct {
     char *data;
     size_t len, capacity;
+    Allocator allocator;
 } StringBuilder;
 
-void string_builder_init(Allocator allocator, StringBuilder *sb, size_t capacity);
+void string_builder_init(StringBuilder *sb, Allocator allocator, size_t capacity);
 
-size_t string_builder_append(Allocator allocator, StringBuilder *sb, const char *str, size_t size);
+size_t string_builder_append(StringBuilder *sb, const char *str, size_t size);
 
-size_t string_builder_appends(Allocator allocator, StringBuilder *sb, const char *str);
+size_t string_builder_appends(StringBuilder *sb, const char *str);
 
-size_t string_builder_appendf(Allocator allocator, StringBuilder *sb, const char *fmt, ...);
+size_t string_builder_appendf(StringBuilder *sb, const char *fmt, ...);
+
+char *string_builder_to_cstr_nocopy(StringBuilder *sb);
+
+char *string_builder_to_cstr_copy(StringBuilder *sb, Allocator allocator);
 
 
 
 C_LINKAGE_END
 
-#endif // HXDEV_BASE_H
+#endif // BASEMENT_H

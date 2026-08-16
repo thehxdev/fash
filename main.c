@@ -1,39 +1,5 @@
-typedef enum {
-    FASH_OK,
-    FASH_ERR,
-} FashResult;
-
 static char *seperator = " :: ";
 static int depth = 1, with_hidden = false;
-
-static FashResult hash_file(const char *path, U8 *output)
-{
-    size_t nread;
-    int rc = FASH_ERR;
-
-    blake3_hasher hasher;
-    blake3_hasher_init(&hasher);
-
-    FILE *fp = fopen(path, "rb");
-    if (!fp) {
-        perror("fopen");
-        goto ret;
-    }
-
-    static const size_t read_size = MB(1);
-    U8 *buffer = malloc(read_size);
-    ASSERT(buffer);
-    while ((nread = fread(buffer, sizeof(*buffer), read_size, fp)) > 0) {
-        blake3_hasher_update(&hasher, buffer, nread);
-    }
-    blake3_hasher_finalize(&hasher, output, BLAKE3_OUT_LEN);
-
-    fclose(fp);
-    free(buffer);
-    rc = FASH_OK;
-ret:
-    return rc;
-}
 
 static void hash_file_and_print(const char *path)
 {
